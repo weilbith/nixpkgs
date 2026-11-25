@@ -3,6 +3,7 @@
   buildGoModule,
   buildNpmPackage,
   fetchFromGitHub,
+  nix-update-script,
   testers,
 }:
 
@@ -51,6 +52,15 @@ buildGoModule (finalAttrs: {
         cp -r build "$out"
         runHook postInstall
       '';
+    };
+
+    # The default nixpkgs-update rewriter can't handle the second (npm) hash,
+    # so let nix-update bump the htmlReportUI subpackage too.
+    updateScript = nix-update-script {
+      extraArgs = [
+        "--subpackage"
+        "htmlReportUI"
+      ];
     };
 
     tests.version = testers.testVersion {
